@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Impact Crosshair | Configurador Profissional</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: radial-gradient(circle at 20% 30%, #0a0f1e, #03060f);
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Glassmorphism + cartão premium */
+        .container {
+            max-width: 520px;
+            width: 100%;
+            background: rgba(18, 25, 45, 0.85);
+            backdrop-filter: blur(12px);
+            border-radius: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(99, 102, 241, 0.2);
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+
+        header {
+            padding: 1.2rem 1.5rem;
+            text-align: center;
+            background: rgba(2, 6, 23, 0.7);
+            border-bottom: 1px solid rgba(99, 102, 241, 0.4);
+            backdrop-filter: blur(4px);
+        }
+
+        header h1 {
+            font-size: 1.65rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #FFFFFF 30%, #818cf8 80%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+            text-transform: uppercase;
+            word-break: keep-all;
+        }
+
+        header p {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            margin-top: 6px;
+            letter-spacing: 0.5px;
+        }
+
+        /* Área de preview refinada */
+        .preview-area {
+            background: #010314;
+            margin: 20px 20px 0 20px;
+            border-radius: 1.5rem;
+            position: relative;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.6), 0 8px 20px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(71, 85, 105, 0.5);
+            overflow: hidden;
+        }
+
+        .preview {
+            height: 260px;
+            background-image: url('https://i.imgur.com/6Iej2c3.jpg');
+            background-size: cover;
+            background-position: center 30%;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: filter 0.2s;
+        }
+
+        /* Overlay escuro sutil pra destacar a mira */
+        .preview::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, transparent 50%, rgba(0, 0, 0, 0.3) 90%);
+            pointer-events: none;
+        }
+
+        /* Mira moderna e personalizável */
+        .crosshair {
+            width: 44px;
+            height: 44px;
+            border: 2.5px solid white;
+            border-radius: 50%;
+            position: relative;
+            transition: all 0.08s linear;
+            box-shadow: 0 0 8px rgba(255, 255, 255, 0.6);
+            will-change: transform, width, height, opacity;
+            background: transparent;
+            z-index: 10;
+        }
+
+        /* Linhas internas com estilo aprimorado */
+        .crosshair::before,
+        .crosshair::after {
+            content: "";
+            position: absolute;
+            background: currentColor;
+            transition: background 0.1s ease;
+        }
+
+        .crosshair::before {
+            width: 2.5px;
+            height: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 2px;
+        }
+
+        .crosshair::after {
+            height: 2.5px;
+            width: 100%;
+            top: 50%;
+            transform: translateY(-50%);
+            border-radius: 2px;
+        }
+
+        /* Efeito de pontaria extra (dot no centro opcional, mas elegante) */
+        .crosshair .dot-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 4px;
+            height: 4px;
+            background: currentColor;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            opacity: 0.9;
+            box-shadow: 0 0 2px rgba(0,0,0,0.5);
+        }
+
+        /* Controles estilo profissional */
+        .controls {
+            padding: 1.5rem 1.8rem 1.8rem;
+        }
+
+        .control {
+            margin-bottom: 1.6rem;
+        }
+
+        .control-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 10px;
+        }
+
+        .control-header label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #cbd5e6;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .value-display {
+            font-size: 0.8rem;
+            background: #0f172a;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-family: monospace;
+            color: #a5b4fc;
+            border: 1px solid #2d3a5e;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 5px;
+            -webkit-appearance: none;
+            background: #1e293b;
+            border-radius: 10px;
+            outline: none;
+        }
+
+        input[type="range"]:focus {
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            background: #818cf8;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 6px #6366f1;
+            border: 2px solid white;
+            transition: 0.1s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            background: #a5b4fc;
+        }
+
+        /* paleta de cores refinada */
+        .colors {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .color {
+            width: 40px;
+            height: 40px;
+            border-radius: 60px;
+            cursor: pointer;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.2s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .color:hover {
+            transform: scale(1.08);
+            border-color: white;
+            box-shadow: 0 0 12px currentColor;
+        }
+
+        .color.active {
+            border: 2.5px solid white;
+            box-shadow: 0 0 0 2px #0f172a, 0 0 0 4px #f0f9ff;
+            transform: scale(1.02);
+        }
+
+        /* Botão start premium */
+        .btn-start {
+            background: linear-gradient(105deg, #4f46e5 0%, #6366f1 100%);
+            border: none;
+            width: 100%;
+            padding: 14px 0;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 1rem;
+            letter-spacing: 1px;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: all 0.25s;
+            margin-top: 20px;
+            box-shadow: 0 8px 18px rgba(79, 70, 229, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-start:hover {
+            background: linear-gradient(105deg, #4338ca, #4f46e5);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 22px rgba(79, 70, 229, 0.4);
+        }
+
+        .btn-start:active {
+            transform: translateY(1px);
+        }
+
+        /* indicador de reset sutil */
+        .reset-hint {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #5b6e8c;
+            margin-top: 18px;
+            border-top: 1px solid #1e2a3e;
+            padding-top: 12px;
+        }
+
+        @media (max-width: 480px) {
+            .controls {
+                padding: 1.2rem;
+            }
+            .color {
+                width: 34px;
+                height: 34px;
+            }
+            .preview {
+                height: 220px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>⚡ IMPACT CROSSHAIR</h1>
+        <p>precisão profissional • mira dinâmica</p>
+    </header>
+
+    <div class="preview-area">
+        <div class="preview">
+            <div class="crosshair" id="crosshair">
+                <div class="dot-center"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <!-- Controle Tamanho -->
+        <div class="control">
+            <div class="control-header">
+                <label>🔘 Tamanho (px)</label>
+                <span class="value-display" id="sizeValue">44px</span>
+            </div>
+            <input type="range" id="size" min="28" max="96" value="44" step="2">
+        </div>
+
+        <!-- Controle Opacidade -->
+        <div class="control">
+            <div class="control-header">
+                <label>🌀 Opacidade</label>
+                <span class="value-display" id="opacityValue">1.0</span>
+            </div>
+            <input type="range" id="opacity" min="0.2" max="1" step="0.01" value="1">
+        </div>
+
+        <!-- Controle Rotação -->
+        <div class="control">
+            <div class="control-header">
+                <label>🔄 Rotação (graus)</label>
+                <span class="value-display" id="rotationValue">0°</span>
+            </div>
+            <input type="range" id="rotation" min="0" max="360" value="0" step="1">
+        </div>
+
+        <!-- Paleta de Cores Profissional -->
+        <div class="control">
+            <div class="control-header">
+                <label>🎨 COR DA MIRA</label>
+                <span class="value-display" id="colorName">Branco</span>
+            </div>
+            <div class="colors" id="colorPalette">
+                <div class="color active" data-color="white" data-name="Branco" style="background:#FFFFFF"></div>
+                <div class="color" data-color="#ef4444" data-name="Vermelho" style="background:#ef4444"></div>
+                <div class="color" data-color="#4ade80" data-name="Verde" style="background:#4ade80"></div>
+                <div class="color" data-color="#22d3ee" data-name="Ciano" style="background:#22d3ee"></div>
+                <div class="color" data-color="#facc15" data-name="Amarelo" style="background:#facc15"></div>
+                <div class="color" data-color="#f472b6" data-name="Rosa" style="background:#f472b6"></div>
+            </div>
+        </div>
+
+        <button class="btn-start" id="startBtn">
+            <span>▶ APLICAR CONFIGURAÇÃO</span>
+        </button>
+        <div class="reset-hint">
+            ⚙️ Parâmetros salvos localmente • mira com estilo profissional
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // Elementos principais
+        const crosshair = document.getElementById("crosshair");
+        const sizeSlider = document.getElementById("size");
+        const opacitySlider = document.getElementById("opacity");
+        const rotationSlider = document.getElementById("rotation");
+        const sizeVal = document.getElementById("sizeValue");
+        const opacityVal = document.getElementById("opacityValue");
+        const rotationVal = document.getElementById("rotationValue");
+        const colorNameSpan = document.getElementById("colorName");
+        const colorOptions = document.querySelectorAll(".color");
+        const startBtn = document.getElementById("startBtn");
+
+        // Estado atual (para sincronizar cor + borda + dot)
+        let currentColor = "white";      // cor em rgb ou nome
+        let currentBorderColor = "#FFFFFF";
+        
+        // Função para aplicar cor à mira (borda + pseudo-elementos + ponto central)
+        function applyColor(colorHexOrName) {
+            // converte se for cor nomeada ou hex
+            let computedColor = colorHexOrName;
+            if (colorHexOrName === "white") computedColor = "#FFFFFF";
+            if (colorHexOrName === "red") computedColor = "#ef4444";
+            if (colorHexOrName === "lime") computedColor = "#4ade80";
+            if (colorHexOrName === "cyan") computedColor = "#22d3ee";
+            if (colorHexOrName === "yellow") computedColor = "#facc15";
+            if (colorHexOrName === "magenta") computedColor = "#f472b6";
+            
+            // Guarda cor real para as pseudolinhas
+            crosshair.style.borderColor = computedColor;
+            crosshair.style.color = computedColor;      // pseudo::before/after herdam currentColor
+            // dot center
+            const dot = crosshair.querySelector('.dot-center');
+            if (dot) dot.style.backgroundColor = computedColor;
+            
+            // Atualiza box shadow suave
+            crosshair.style.boxShadow = `0 0 12px ${computedColor}, 0 0 2px rgba(0,0,0,0.3)`;
+            currentBorderColor = computedColor;
+        }
+        
+        // Sincroniza tamanho (width + height)
+        function setSize(value) {
+            const pxVal = value + "px";
+            crosshair.style.width = pxVal;
+            crosshair.style.height = pxVal;
+            sizeVal.innerText = value + "px";
+        }
+        
+        function setOpacity(value) {
+            const floatVal = parseFloat(value);
+            crosshair.style.opacity = floatVal;
+            opacityVal.innerText = floatVal.toFixed(2);
+        }
+        
+        function setRotation(value) {
+            const deg = value + "deg";
+            crosshair.style.transform = `rotate(${deg})`;
+            rotationVal.innerText = value + "°";
+        }
+        
+        // Carregar configuração do localStorage se existir (para experiência profissional)
+        function loadSavedConfig() {
+            const saved = localStorage.getItem("impact_crosshair_config");
+            if (saved) {
+                try {
+                    const config = JSON.parse(saved);
+                    if (config.size) {
+                        sizeSlider.value = config.size;
+                        setSize(config.size);
+                    }
+                    if (config.opacity !== undefined) {
+                        opacitySlider.value = config.opacity;
+                        setOpacity(config.opacity);
+                    }
+                    if (config.rotation !== undefined) {
+                        rotationSlider.value = config.rotation;
+                        setRotation(config.rotation);
+                    }
+                    if (config.colorHex) {
+                        // procura a cor correspondente na paleta
+                        let found = false;
+                        for (let c of colorOptions) {
+                            const bg = c.style.backgroundColor;
+                            const hexBg = rgbToHex(bg);
+                            if (hexBg && hexBg.toUpperCase() === config.colorHex.toUpperCase()) {
+                                setActiveColor(c);
+                                found = true;
+                                break;
+                            }
+                            // também comparar por data-color
+                            if (c.getAttribute('data-color') === config.colorHex || c.getAttribute('data-color') === config.colorHex.toLowerCase()) {
+                                setActiveColor(c);
+                                found = true;
+                                break;
+                            }
+                        }
+                        if (!found) {
+                            // fallback: aplica a cor salva diretamente
+                            applyColor(config.colorHex);
+                            const nameFromMap = getColorNameFromHex(config.colorHex);
+                            colorNameSpan.innerText = nameFromMap || "Custom";
+                        }
+                    }
+                } catch(e) {}
+            }
+        }
+        
+        // helper rgb para hex (para detectar cor ativa)
+        function rgbToHex(rgb) {
+            if (!rgb) return null;
+            const result = rgb.match(/\d+/g);
+            if (!result) return null;
+            const r = parseInt(result[0]);
+            const g = parseInt(result[1]);
+            const b = parseInt(result[2]);
+            return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1).toUpperCase();
+        }
+        
+        function getColorNameFromHex(hex) {
+            const map = {
+                "#FFFFFF": "Branco",
+                "#EF4444": "Vermelho",
+                "#4ADE80": "Verde",
+                "#22D3EE": "Ciano",
+                "#FACC15": "Amarelo",
+                "#F472B6": "Rosa"
+            };
+            return map[hex.toUpperCase()] || "Personalizado";
+        }
+        
+        function setActiveColor(selectedElement) {
+            // Remove active de todos
+            colorOptions.forEach(c => c.classList.remove("active"));
+            selectedElement.classList.add("active");
+            const bgColor = window.getComputedStyle(selectedElement).backgroundColor;
+            const hexColor = rgbToHex(bgColor);
+            let finalColor = hexColor || "#FFFFFF";
+            // data-color atributo pode conter nome/hex
+            const dataColor = selectedElement.getAttribute("data-color");
+            if (dataColor && dataColor.startsWith("#")) finalColor = dataColor.toUpperCase();
+            else if (dataColor && !dataColor.startsWith("#")) {
+                // mapear nomes de cores simples
+                if (dataColor === "white") finalColor = "#FFFFFF";
+                else if (dataColor === "red") finalColor = "#EF4444";
+                else if (dataColor === "lime") finalColor = "#4ADE80";
+                else if (dataColor === "cyan") finalColor = "#22D3EE";
+                else if (dataColor === "yellow") finalColor = "#FACC15";
+                else if (dataColor === "magenta") finalColor = "#F472B6";
+                else finalColor = hexColor;
+            }
+            applyColor(finalColor);
+            const colorPretty = selectedElement.getAttribute("data-name") || getColorNameFromHex(finalColor);
+            colorNameSpan.innerText = colorPretty;
+            currentColor = finalColor;
+        }
+        
+        // Salvar configuração atual no storage
+        function saveCurrentConfig() {
+            const config = {
+                size: parseInt(sizeSlider.value),
+                opacity: parseFloat(opacitySlider.value),
+                rotation: parseInt(rotationSlider.value),
+                colorHex: currentBorderColor
+            };
+            localStorage.setItem("impact_crosshair_config", JSON.stringify(config));
+        }
+        
+        // Eventos dos sliders com atualização profissional e save automático
+        sizeSlider.addEventListener("input", (e) => {
+            const val = e.target.value;
+            setSize(val);
+            saveCurrentConfig();
+        });
+        
+        opacitySlider.addEventListener("input", (e) => {
+            const val = e.target.value;
+            setOpacity(val);
+            saveCurrentConfig();
+        });
+        
+        rotationSlider.addEventListener("input", (e) => {
+            const val = e.target.value;
+            setRotation(val);
+            saveCurrentConfig();
+        });
+        
+        // Eventos de clique nas cores
+        colorOptions.forEach(colorDiv => {
+            colorDiv.addEventListener("click", () => {
+                setActiveColor(colorDiv);
+                saveCurrentConfig();
+            });
+        });
+        
+        // Inicializar valores padrão e garantir consistência visual
+        function initDefault() {
+            setSize(44);
+            setOpacity(1);
+            setRotation(0);
+            // setar cor ativa padrão (branco)
+            const defaultColorElem = document.querySelector('.color.active');
+            if (defaultColorElem) {
+                setActiveColor(defaultColorElem);
+            } else {
+                applyColor("#FFFFFF");
+                colorNameSpan.innerText = "Branco";
+                currentBorderColor = "#FFFFFF";
+            }
+            // garantir que pseudo-elementos fiquem com color
+            crosshair.style.color = "#FFFFFF";
+            const dot = crosshair.querySelector('.dot-center');
+            if (dot) dot.style.backgroundColor = "#FFFFFF";
+            crosshair.style.boxShadow = `0 0 12px #FFFFFF`;
+            sizeSlider.value = 44;
+            opacitySlider.value = 1;
+            rotationSlider.value = 0;
+        }
+        
+        // Carregar configs salvas ou iniciar padrão
+        const hasSaved = localStorage.getItem("impact_crosshair_config");
+        if (!hasSaved) {
+            initDefault();
+        } else {
+            // definindo valores iniciais baseado nos sliders antes de loadSavedConfig
+            sizeSlider.value = 44;
+            opacitySlider.value = 1;
+            rotationSlider.value = 0;
+            setSize(44);
+            setOpacity(1);
+            setRotation(0);
+            loadSavedConfig();
+            // após carregar, assegura que a cor ativa fique sincronizada com o css
+            const activeColorDiv = document.querySelector('.color.active');
+            if (!activeColorDiv) {
+                // tenta achar a cor atual da mira
+                const borderColor = crosshair.style.borderColor;
+                if (borderColor && borderColor !== "") {
+                    let hexFromBorder = rgbToHex(borderColor);
+                    if (hexFromBorder) {
+                        let matched = false;
+                        for (let c of colorOptions) {
+                            let cHex = rgbToHex(c.style.backgroundColor);
+                            if (cHex && cHex.toUpperCase() === hexFromBorder.toUpperCase()) {
+                                setActiveColor(c);
+                                matched = true;
+                                break;
+                            }
+                        }
+                        if (!matched) {
+                            applyColor(hexFromBorder);
+                            colorNameSpan.innerText = "Personalizado";
+                        }
+                    } else {
+                        // fallback white
+                        setActiveColor(document.querySelector('.color'));
+                    }
+                } else {
+                    setActiveColor(document.querySelector('.color'));
+                }
+            } else {
+                // garantir que a cor aplicada no preview corresponda ao elemento ativo
+                const bgColorActive = window.getComputedStyle(activeColorDiv).backgroundColor;
+                const hexActive = rgbToHex(bgColorActive);
+                if (hexActive) applyColor(hexActive);
+                const nameAttr = activeColorDiv.getAttribute("data-name");
+                if (nameAttr) colorNameSpan.innerText = nameAttr;
+                else colorNameSpan.innerText = "Branco";
+            }
+        }
+        
+        // Botão START com feedback e salvamento + efeito profissional
+        startBtn.addEventListener("click", () => {
+            // Salva configuração atual antes de exibir mensagem
+            saveCurrentConfig();
+            
+            // Cria elemento de notificação temporária estilo toast (profissional)
+            const toast = document.createElement("div");
+            toast.innerText = "✓ Crosshair aplicado com sucesso!";
+            toast.style.position = "fixed";
+            toast.style.bottom = "30px";
+            toast.style.left = "50%";
+            toast.style.transform = "translateX(-50%)";
+            toast.style.backgroundColor = "#1e293b";
+            toast.style.color = "#a5f3c3";
+            toast.style.padding = "12px 24px";
+            toast.style.borderRadius = "40px";
+            toast.style.fontWeight = "600";
+            toast.style.fontSize = "0.9rem";
+            toast.style.backdropFilter = "blur(10px)";
+            toast.style.background = "rgba(15, 23, 42, 0.9)";
+            toast.style.border = "1px solid #4f46e5";
+            toast.style.boxShadow = "0 10px 20px rgba(0,0,0,0.3)";
+            toast.style.zIndex = "9999";
+            toast.style.fontFamily = "Inter, sans-serif";
+            toast.style.letterSpacing = "0.3px";
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.opacity = "0";
+                toast.style.transition = "opacity 0.3s";
+                setTimeout(() => toast.remove(), 400);
+            }, 1800);
+            
+            // Simula pequena animação no crosshair para feedback
+            crosshair.style.transform = `rotate(${rotationSlider.value}deg) scale(1.05)`;
+            setTimeout(() => {
+                crosshair.style.transform = `rotate(${rotationSlider.value}deg) scale(1)`;
+            }, 150);
+        });
+        
+        // Ajusta para garantir que o ponto central sempre acompanhe cor e estilo
+        function ensureDot() {
+            if (!crosshair.querySelector('.dot-center')) {
+                const newDot = document.createElement('div');
+                newDot.className = 'dot-center';
+                crosshair.appendChild(newDot);
+                const currentColorStyle = crosshair.style.color || "#FFFFFF";
+                newDot.style.backgroundColor = currentColorStyle;
+            }
+        }
+        ensureDot();
+        
+        // Sincroniza cor do dot nas mudanças de cor via mutationObserver extra leve
+        const observer = new MutationObserver(() => {
+            const dot = crosshair.querySelector('.dot-center');
+            if (dot) dot.style.backgroundColor = crosshair.style.color;
+        });
+        observer.observe(crosshair, { attributes: true, attributeFilter: ['style', 'color'] });
+        
+        // Adiciona no load final para garantir box shadow com cor
+        window.addEventListener('load', () => {
+            const finalColor = crosshair.style.borderColor;
+            if (finalColor) crosshair.style.boxShadow = `0 0 12px ${finalColor}`;
+        });
+    })();
+</script>
+</body>
+</html>
